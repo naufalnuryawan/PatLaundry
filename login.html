@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk | PatLaundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="login" data-page="login">
+<div class="kotak">
+  <div class="logo">Pat<span>Laundry</span></div>
+  <h1 id="judul">Selamat Datang Kembali</h1>
+  <div class="tab">
+    <button type="button" data-role="pelanggan" class="aktif">Pelanggan</button>
+    <button type="button" data-role="admin">Admin / Staff</button>
+  </div>
+  <form id="form">
+    <div id="nama-wrap" hidden><label class="f" for="nama">Nama lengkap</label><input id="nama" autocomplete="name"></div>
+    <label class="f" for="email">Alamat email</label><input id="email" type="email" required autocomplete="email" placeholder="nama@email.com">
+    <label class="f" for="sandi">Kata sandi</label><input id="sandi" type="password" required autocomplete="current-password">
+    <p class="galat" id="pesan" role="alert"></p>
+    <button class="btn penuh" id="kirim" type="submit">Masuk</button>
+  </form>
+  <p class="tengah" id="ganti-wrap"><span id="info-ganti">Belum punya akun?</span> <button class="link" id="ganti" type="button">Daftar sekarang</button></p>
+</div>
+<script src="user.js"></script>
+</body>
+</html>

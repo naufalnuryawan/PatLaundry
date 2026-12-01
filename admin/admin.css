@@ -1,0 +1,88 @@
+:root{--biru:#0b4fcf;--biru-muda:#eaf0ff;--bg:#f6f8ff;--teks:#0f1b3d;--abu:#5b6684;--garis:#dfe6f7;--hijau:#15803d;--hijau-muda:#dcfce7;--merah:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--teks);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--garis);padding:0 24px;display:flex;align-items:center;gap:24px;height:60px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:var(--biru)}
+.logo span{color:#7ea2ec}
+nav{display:flex;gap:6px;flex:1}
+nav a{padding:8px 14px;border-radius:8px;color:var(--abu);text-decoration:none;font-weight:600}
+nav a.aktif{background:var(--biru-muda);color:var(--biru)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--biru);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.garis{background:#fff;color:var(--biru);border:1px solid var(--garis)}
+.btn.bahaya{background:#fff;color:var(--merah);border:1px solid #fecaca;padding:6px 10px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
+h1{margin:0 0 4px;font-size:26px}
+.sub{color:var(--abu);margin:0 0 20px}
+.statistik{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:14px 16px}
+.kartu b{display:block;font-size:24px;color:var(--biru)}
+.kartu span{color:var(--abu);font-size:13px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--teks)}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--biru);outline-offset:2px}
+.tabel-wrap{background:#fff;border:1px solid var(--garis);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--garis);vertical-align:middle}
+th{background:var(--biru-muda);font-size:13px;color:var(--abu)}
+tr:last-child td{border-bottom:0}
+td small{color:var(--abu);display:block}
+.lencana{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--biru-muda);color:var(--biru)}
+.lencana.selesai{background:var(--hijau-muda);color:var(--hijau)}
+.kosong{text-align:center;color:var(--abu);padding:28px}
+.form-tambah{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.form-tambah input{flex:1;min-width:140px}
+td input[type=number]{width:110px}
+@media (max-width:600px){header{height:auto;padding:12px 16px}main{padding:20px 16px}}
+
+/* ===== Navbar: menu tepat di tengah ===== */
+header{display:grid;grid-template-columns:1fr auto 1fr}
+nav{flex:none;justify-content:center}
+.kanan{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.aksi-atas{justify-self:end}
+@media(max-width:800px){header{grid-template-columns:1fr auto;row-gap:8px}nav{grid-column:1/-1;grid-row:2}}
+
+/* ===== Transisi & animasi interaktif ===== */
+@view-transition{navigation:auto}                     /* perpindahan antar halaman halus (Chrome/Edge/Safari terbaru) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+.btn,button,nav a,.opsi,.label,.stepper button,input,textarea{transition:transform .15s,box-shadow .2s,background-color .2s,border-color .2s,color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,79,207,.25)}
+.btn.garis:hover{background:var(--biru-muda)}
+.btn:active,.stepper button:active{transform:scale(.96);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+nav a:hover{background:var(--biru-muda);color:var(--biru)}
+.stepper button:hover{background:var(--biru-muda);border-color:var(--biru)}
+.opsi:hover{border-color:var(--biru)}
+input:focus,textarea:focus,select:focus{border-color:var(--biru);box-shadow:0 0 0 3px rgba(11,79,207,.15)}
+.paket,.fitur-grid .kartu,.langkah .kartu{transition:transform .25s,box-shadow .25s,border-color .25s}
+.paket:hover,.fitur-grid .kartu:hover,.langkah .kartu:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(11,79,207,.14);border-color:#b9ccf5}
+.paket.populer:hover{box-shadow:0 16px 34px rgba(11,79,207,.26)}
+tbody tr{transition:background-color .15s}
+tbody tr:hover{background:var(--biru-muda)}
+.tahap li.sekarang::before{animation:denyut 1.8s ease-out infinite}
+@keyframes denyut{0%{box-shadow:0 0 0 0 rgba(11,79,207,.45)}70%,100%{box-shadow:0 0 0 10px rgba(11,79,207,0)}}
+dialog[open]{animation:muncul .25s ease}
+dialog[open]::backdrop{animation:pudar .25s ease}
+.sukses{animation:muncul .35s ease}
+@keyframes muncul{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes pudar{from{opacity:0}}
+main{animation:masuk .35s ease}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* ===== Navbar interaktif ===== */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:box-shadow .25s}
+header.melayang{box-shadow:0 6px 20px rgba(15,27,61,.08)}
+header::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:var(--gulir,0%);background:var(--biru);border-radius:0 3px 3px 0;transition:width .1s linear}
+.logo{transition:transform .2s}
+.logo:hover{transform:scale(1.05)}
+nav{position:relative}
+nav a{position:relative;z-index:1}
+nav a:hover,nav a.aktif{background:transparent;color:var(--biru)}
+nav:not(:has(.penanda)) a.aktif{background:var(--biru-muda)}
+nav a:active{transform:scale(.94)}
+.penanda{position:absolute;left:0;top:0;height:100%;width:0;border-radius:8px;background:var(--biru-muda);opacity:0;pointer-events:none;z-index:0;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1),opacity .2s}
+[data-logout]:hover{color:var(--merah);border-color:#fecaca;background:#fff5f5}

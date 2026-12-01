@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemesanan | PatLaundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="pesan">
+<header>
+  <div class="logo">Pat<span>Laundry</span></div>
+  <nav><a href="beranda.html">Beranda</a><a href="pemesanan.html" class="aktif">Pesan</a><a href="status.html">Status</a></nav>
+  <div class="kanan"><button class="btn garis" data-logout>Keluar</button></div>
+</header>
+<main>
+  <span class="pill">Booking online praktis</span>
+  <h1>Formulir Pemesanan Laundry</h1>
+  <p class="sub">Isi data pemesanan di bawah untuk penjemputan atau pengantaran pakaian Anda dengan higienis dan tepat waktu.</p>
+  <form id="form" class="dua">
+    <div>
+      <section class="kartu bagian">
+        <h2>1. Data diri pelanggan</h2>
+        <label class="f" for="nama">Nama lengkap</label><input id="nama" required placeholder="Contoh: Budi Santoso">
+        <label class="f" for="wa">Nomor WhatsApp / HP</label><input id="wa" type="tel" required placeholder="0812-3456-7890">
+      </section>
+      <section class="kartu bagian">
+        <h2>2. Pilihan layanan</h2><p class="sub">Pilih jenis perawatan pakaian sesuai kebutuhan.</p>
+        <div id="pilihan"></div>
+      </section>
+      <section class="kartu bagian">
+        <h2>3. Estimasi berat cucian</h2><p class="sub">Tentukan perkiraan berat pakaian kotor Anda.</p>
+        <div class="berat-box">
+          <div class="stepper"><button type="button" id="kurang" aria-label="Kurangi berat">&minus;</button><span class="besar" id="berat">3</span><span>kg</span><button type="button" id="tambah" aria-label="Tambah berat">+</button></div>
+          <span class="sub" style="margin:0;flex:1;min-width:200px">Berat aktual akan ditimbang ulang secara akurat oleh kurir saat penjemputan.</span>
+        </div>
+      </section>
+      <section class="kartu bagian">
+        <h2>4. Penjemputan &amp; pengantaran</h2>
+        <p class="sub">Kurir LaundryKu menjemput cucian di alamat Anda dan mengantarnya kembali setelah bersih.<i class="promo" style="margin-left:8px">Gratis promo</i></p>
+        <div id="alamat-wrap"><label class="f" for="alamat">Alamat lengkap penjemputan / rumah</label><textarea id="alamat" rows="3" required placeholder="Contoh: Jl. Cempaka Putih No. 12, RT 04/RW 02, Jakarta Pusat"></textarea></div>
+      </section>
+      <section class="kartu bagian">
+        <h2>5. Catatan tambahan</h2><p class="sub">Instruksi khusus untuk perawatan cucian Anda.</p>
+        <textarea id="catatan" rows="2" placeholder="Pisahkan kemeja putih dipisah, gunakan deterjen parfum 'ocean' jika ada."></textarea>
+      </section>
+    </div>
+    <aside class="kartu ringkas">
+      <h2 style="margin-top:0"><span class="live">Live Est.</span>Ringkasan Pesanan</h2>
+      <div class="baris"><span>Layanan terpilih</span><b id="r-layanan"></b></div>
+      <div class="baris"><span>Harga per kg</span><b id="r-harga"></b></div>
+      <div class="baris"><span>Estimasi berat</span><b id="r-berat"></b></div>
+      <div class="baris"><span>Subtotal layanan</span><b id="subtotal"></b></div>
+      <div class="baris"><span>Biaya antar-jemput</span><b id="r-antar" style="color:var(--hijau)"></b></div>
+      <hr style="border:0;border-top:1px solid var(--garis)">
+      <div class="baris"><span>Total estimasi<br><small class="sub">Dapat disesuaikan berat asli</small></span><span class="total" id="total"></span></div>
+      <button class="btn penuh" type="submit">Konfirmasi Pesanan</button>
+      <p class="catatan-bayar">Pembayaran lewat QRIS setelah cucian ditimbang dan tagihan akhir keluar.</p>
+      <div class="badge-kecil"><span>&#10003; Higienis 100%</span><span>&#10003; Tepat waktu</span><span>&#10003; Garansi bersih</span></div>
+    </aside>
+  </form>
+</main>
+<dialog id="konfirmasi">
+  <h2 style="margin-top:0">Periksa pesanan Anda</h2>
+  <div class="baris"><span>Layanan</span><b id="k-layanan"></b></div>
+  <div class="baris"><span>Estimasi berat</span><b id="k-berat"></b></div>
+  <div class="baris"><span>Alamat jemput</span><b id="k-alamat" style="text-align:right"></b></div>
+  <div class="baris"><span>Total estimasi</span><span class="total" id="k-total"></span></div>
+  <p class="sub">Tagihan akhir dihitung setelah cucian ditimbang oleh petugas kami.</p>
+  <div class="aksi"><button class="btn garis" type="button" id="batal">Periksa lagi</button><button class="btn" type="button" id="ya">Ya, pesan sekarang</button></div>
+</dialog>
+<script src="user.js"></script>
+</body>
+</html>

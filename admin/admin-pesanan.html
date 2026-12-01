@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola Pesanan | PatLaundry Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="pesanan">
+<header>
+  <div class="logo">Pat<span>Laundry</span> Admin</div>
+  <nav>
+    <a href="admin-pesanan.html" class="aktif">Pesanan</a>
+    <a href="admin-layanan.html">Layanan</a>
+  </nav>
+  <div class="kanan"><button class="btn garis" data-logout>Keluar</button></div>
+</header>
+<main>
+  <h1>Kelola Pesanan</h1>
+  <p class="sub">Tugaskan kurir dan ubah status cucian. Perubahan langsung tersimpan.</p>
+  <div class="statistik" id="statistik"></div>
+  <div class="bar">
+    <label for="filter">Tampilkan:</label>
+    <select id="filter"></select>
+    <button class="btn garis" id="reset">Reset data contoh</button>
+  </div>
+  <div class="tabel-wrap">
+    <table>
+      <thead><tr><th>No. Pesanan</th><th>Pelanggan</th><th>Layanan</th><th>Antar/Jemput</th><th>Kurir</th><th>Status</th><th>Berat aktual &amp; pembayaran</th></tr></thead>
+      <tbody id="isi"></tbody>
+    </table>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

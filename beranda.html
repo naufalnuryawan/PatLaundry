@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beranda | PatLaundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="beranda">
+<header>
+  <div class="logo">Pat<span>Laundry</span></div>
+  <nav>
+    <a href="beranda.html" class="aktif">Beranda</a>
+    <a href="pemesanan.html">Pesan</a>
+    <a href="status.html">Status</a>
+  </nav>
+  <div class="kanan"><a class="btn" href="pemesanan.html">Pesan Sekarang</a><button class="btn garis" data-logout>Keluar</button></div>
+</header>
+<main>
+  <section class="hero">
+    <span class="pill">Pilihan layanan terbaik</span>
+    <h1>Daftar Layanan &amp; Paket Cuci</h1>
+    <p class="sub">Pilih paket perawatan pakaian yang paling sesuai dengan kebutuhan Anda. Semua harga transparan per kilogram tanpa biaya tersembunyi.</p>
+  </section>
+
+  <div class="kartu estimasi">
+    <div><b>Estimasi Biaya Cepat</b><br><span class="sub">Geser perkiraan berat untuk melihat perbandingan total biaya instan.</span></div>
+    <div class="stepper">
+      <span class="sub" style="margin:0">Perkiraan:</span>
+      <button id="kurang" aria-label="Kurangi berat">&minus;</button><b id="berat">3</b><span>kg</span><button id="tambah" aria-label="Tambah berat">+</button>
+      <span class="pill otomatis" style="margin:0">Otomatis terhitung</span>
+    </div>
+  </div>
+
+  <div class="grid" id="daftar"></div>
+
+  <section class="bawah">
+    <div class="kartu">
+      <span class="garansi">Garansi Kepuasan</span>
+      <p class="sub" style="margin:0;font-size:12px">Perlindungan pelanggan</p>
+      <h2>Jaminan Kualitas LaundryKu</h2>
+      <div class="jamin">
+        <div><b>100% Ganti Rugi</b><span class="sub">Pakaian rusak atau hilang dalam proses kami diganti sesuai syarat &amp; ketentuan yang transparan.</span></div>
+        <div><b>Bebas Konsultasi Kain</b><span class="sub">Ragu cara perawatan sutra, katun premium, atau jas? Tim kami siap memberi panduan cuci terbaik.</span></div>
+      </div>
+      <p class="sub" style="margin:14px 0 0">&#10003; Tanpa minimum berat cuci kiloan &nbsp;&middot;&nbsp; Antar-jemput gratis radius 3 km</p>
+    </div>
+    <aside class="khusus">
+      <h2>Punya Cucian Khusus?</h2>
+      <p>Kami juga melayani pencucian bed cover, selimut tebal, gorden, dan sepatu dengan deterjen ramah serat khusus.</p>
+      <a class="btn" href="https://wa.me/6281234567890" target="_blank" rel="noopener">Tanya Customer Service</a>
+    </aside>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-isi">
+    <div><b style="color:var(--biru)">LaundryKu</b><p>Solusi laundry bersih, wangi, dan praktis tanpa ribet untuk keluarga &amp; profesional Indonesia.</p></div>
+    <div><b>Jam Operasional</b><p>Setiap Hari<br>07.00 - 21.00 WIB</p></div>
+    <div><b>Kontak &amp; Alamat</b><p>Jl. Jemur Gayungan I No.110, Gayungan, Kec. Gayungan, Surabaya, Jawa Timur 60235 <br>WhatsApp: 0813-1179-5482</p></div>
+  </div>
+  <p class="hak">&copy; 2025 LaundryKu. Hak cipta dilindungi undang-undang.</p>
+</footer>
+<script src="user.js"></script>
+</body>
+</html>

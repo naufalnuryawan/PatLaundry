@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola Layanan | PatLaundry Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="layanan">
+<header>
+  <div class="logo">Pat<span>Laundry</span> Admin</div>
+  <nav>
+    <a href="admin-pesanan.html">Pesanan</a>
+    <a href="admin-layanan.html" class="aktif">Layanan</a>
+  </nav>
+  <div class="kanan"><button class="btn garis" data-logout>Keluar</button></div>
+</header>
+<main>
+  <h1>Kelola Layanan</h1>
+  <p class="sub">Ubah harga per kg, tambah, atau hapus paket cuci.</p>
+  <form class="form-tambah" id="form-tambah">
+    <input id="nama" placeholder="Nama layanan" required aria-label="Nama layanan">
+    <input id="harga" type="number" min="0" step="500" placeholder="Harga per kg" required aria-label="Harga per kg">
+    <input id="estimasi" placeholder="Estimasi, mis. 2 hari" aria-label="Estimasi selesai">
+    <button class="btn" type="submit">Tambah layanan</button>
+  </form>
+  <div class="tabel-wrap">
+    <table>
+      <thead><tr><th>Layanan</th><th>Harga</th><th>Estimasi</th><th>Aksi</th></tr></thead>
+      <tbody id="isi"></tbody>
+    </table>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

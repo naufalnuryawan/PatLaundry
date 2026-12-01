@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Cucian | PatLaundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="status">
+<header>
+  <div class="logo">Pat<span>Laundry</span></div>
+  <nav><a href="beranda.html">Beranda</a><a href="pemesanan.html">Pesan</a><a href="status.html" class="aktif">Status</a></nav>
+  <div class="kanan"><button class="btn garis" data-logout>Keluar</button></div>
+</header>
+<main>
+  <span class="pill">Pelacakan real-time</span>
+  <h1>Status Cucian Anda</h1>
+  <p class="sub">Pantau setiap tahapan pencucian pakaian Anda secara transparan, bersih, dan tepat waktu.</p>
+  <form class="cari" id="cari"><input id="no" placeholder="Contoh: LK-2025-0891" aria-label="Nomor pesanan"><button class="btn" type="submit">Lacak</button></form>
+  <div id="hasil"></div>
+  <div class="kartu notif">
+    <div><b>Notifikasi otomatis siap kirim</b><br><span class="sub">Anda akan menerima pesan WhatsApp resmi ketika cucian mulai diberangkatkan oleh kurir kami.</span></div>
+    <a class="btn garis" href="pemesanan.html">Pesan Laundry Baru</a>
+  </div>
+  <div class="judul-riwayat"><h2>Riwayat pesanan terakhir</h2><span class="sub" id="jumlah"></span></div>
+  <div class="tabel-wrap"><table>
+    <thead><tr><th>No. Pesanan &amp; Tanggal</th><th>Layanan</th><th>Berat</th><th>Total Harga</th><th>Status</th></tr></thead>
+    <tbody id="riwayat"></tbody>
+  </table></div>
+</main>
+<dialog id="qris">
+  <h2 style="margin-top:0;text-align:center">Bayar dengan QRIS</h2>
+  <p class="sub" style="text-align:center">Pesanan <b id="q-no"></b></p>
+  <img src="img/qris.svg" alt="Kode QRIS pembayaran" class="qris-img">
+  <p style="text-align:center;margin:8px 0 0">Nominal yang harus dibayar</p>
+  <p class="total" id="q-nominal" style="text-align:center;margin:0 0 8px"></p>
+  <p class="sub" style="text-align:center">Setelah membayar, admin akan memeriksa dan menandai pesananmu lunas.</p>
+  <button class="btn penuh" type="button" id="tutup">Saya sudah membayar</button>
+</dialog>
+<script src="user.js"></script>
+</body>
+</html>
