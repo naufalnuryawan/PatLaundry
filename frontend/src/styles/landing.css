@@ -1,0 +1,310 @@
+
+.user-shell {
+    scroll-behavior: smooth;
+}
+
+.user-shell section[id] {
+    scroll-margin-top: 80px;
+}
+
+.user-shell .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0 40px;
+}
+
+.user-shell .top nav {
+    justify-content: center;
+}
+
+.user-shell .aksi-atas {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.user-shell .aksi-atas a.teks {
+    color: var(--abu);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.user-shell main.wrap,
+.user-shell .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px 24px;
+}
+
+.user-shell.landing-shell .foot-isi {
+    max-width: 1240px;
+}
+
+.user-shell .hero2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 48px;
+    align-items: center;
+    padding: 60px 0 48px;
+}
+
+.user-shell .hero2 h1 {
+    margin: 12px 0;
+    font-size: 48px;
+    line-height: 1.1;
+}
+
+.user-shell .hero2 h1 em {
+    color: var(--biru);
+    font-style: normal;
+}
+
+.user-shell .hero2 p.sub {
+    max-width: 520px;
+    font-size: 15.5px;
+    line-height: 1.6;
+}
+
+.user-shell .tombol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 24px;
+}
+
+.user-shell .statistik {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.user-shell .statistik div {
+    padding: 10px 16px;
+    background: #fff;
+    border: 1px solid var(--garis);
+    border-radius: 12px;
+}
+
+.user-shell .statistik b {
+    display: block;
+    color: var(--biru);
+    font-size: 20px;
+}
+
+.user-shell .statistik span {
+    color: var(--abu);
+    font-size: 12px;
+}
+
+.user-shell .visual {
+    position: relative;
+    min-height: 360px;
+    overflow: hidden;
+    border: 1px solid var(--garis);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #cfdcff, #eaf0ff 55%, #fff);
+    background-size: cover;
+    background-position: center;
+}
+
+.user-shell .visual::before, .user-shell .visual::after {
+    position: absolute;
+    right: 14%;
+    left: 14%;
+    height: 34px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 6px 14px rgba(11, 79, 207, .12);
+    content: "";
+}
+
+.user-shell .visual::before {
+    bottom: 46px;
+}
+
+.user-shell .visual::after {
+    bottom: 84px;
+    right: 18%;
+    left: 18%;
+    background: #f4f7ff;
+}
+
+.user-shell .visual .jamin {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--hijau);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+
+.user-shell .judul-tengah {
+    max-width: 640px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.user-shell .judul-tengah h2 {
+    margin: 8px 0;
+    font-size: 30px;
+}
+
+.user-shell .fitur-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.user-shell .fitur-grid h3 {
+    margin: 10px 0 6px;
+    font-size: 16px;
+}
+
+.user-shell .fitur-grid p {
+    margin: 0;
+    color: var(--abu);
+    line-height: 1.55;
+}
+
+.user-shell .ikon.besar {
+    width: 40px;
+    height: 40px;
+}
+
+.user-shell .langkah {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.user-shell .langkah .kartu {
+    position: relative;
+    padding-top: 30px;
+}
+
+.user-shell .nomor {
+    position: absolute;
+    top: -14px;
+    left: 18px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--biru);
+    color: #fff;
+    font-weight: 800;
+}
+
+.user-shell .langkah h3 {
+    margin: 0 0 6px;
+}
+
+.user-shell .langkah p {
+    margin: 0;
+    color: var(--abu);
+}
+
+.user-shell .strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 26px 0;
+    padding: 20px 26px;
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    background: var(--biru-muda);
+}
+
+.user-shell .cta {
+    margin: 40px 0 12px;
+    padding: 40px;
+    border-radius: 18px;
+    background: var(--biru);
+    color: #fff;
+}
+
+.user-shell .cta h2 {
+    max-width: 520px;
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+.user-shell .cta p {
+    max-width: 540px;
+    margin: 0 0 20px;
+    opacity: .9;
+    line-height: 1.6;
+}
+
+.user-shell .cta .btn {
+    background: #fff;
+    color: var(--biru);
+}
+
+.user-shell .cta .btn.wa {
+    background: var(--hijau);
+    color: #fff;
+}
+
+.user-shell .jarak {
+    padding: 44px 0 12px;
+}
+
+@media (max-width: 980px) {
+    .user-shell .fitur-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .user-shell .top {
+        padding: 12px 16px;
+    }
+
+    .user-shell main.wrap,
+    .user-shell .wrap {
+        padding: 0 16px 20px;
+    }
+
+    .user-shell .hero2 {
+        grid-template-columns: 1fr;
+        padding-top: 28px;
+    }
+
+    .user-shell .hero2 h1 {
+        font-size: 34px;
+    }
+
+    .user-shell .langkah {
+        grid-template-columns: 1fr;
+    }
+
+    .user-shell .top nav {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .user-shell .fitur-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.user-shell .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+.user-shell .reveal.tampil {
+    opacity: 1;
+    transform: none;
+}

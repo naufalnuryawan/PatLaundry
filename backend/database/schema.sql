@@ -1,0 +1,52 @@
+CREATE DATABASE IF NOT EXISTS `patlaundry`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `patlaundry`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nama` VARCHAR(150) NOT NULL,
+  `email` VARCHAR(150) NOT NULL UNIQUE,
+  `sandi_hash` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `layanan` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nama` VARCHAR(120) NOT NULL,
+  `harga` INT NOT NULL,
+  `estimasi` VARCHAR(100) NOT NULL DEFAULT '-'
+);
+
+CREATE TABLE IF NOT EXISTS `pesanan` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `no` VARCHAR(40) NOT NULL UNIQUE,
+  `email` VARCHAR(150) NOT NULL DEFAULT '',
+  `nama` VARCHAR(150) NOT NULL,
+  `wa` VARCHAR(40) NOT NULL DEFAULT '',
+  `layanan` VARCHAR(120) NOT NULL,
+  `harga` INT NOT NULL,
+  `berat` DECIMAL(10, 2) NOT NULL,
+  `total` INT NOT NULL,
+  `estimasi` VARCHAR(100) NOT NULL DEFAULT '-',
+  `antar` VARCHAR(80) NOT NULL DEFAULT 'Jemput & Antar',
+  `alamat` TEXT NOT NULL,
+  `catatan` TEXT,
+  `kurir` VARCHAR(120) NOT NULL DEFAULT '',
+  `berat_aktual` DECIMAL(10, 2) NULL,
+  `total_akhir` INT NULL,
+  `lunas` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` VARCHAR(60) NOT NULL DEFAULT 'Pesanan Diterima',
+  `waktu` VARCHAR(80) NOT NULL DEFAULT '',
+  `lat` DECIMAL(10, 7) NULL,
+  `lng` DECIMAL(10, 7) NULL,
+  `jarak_km` DECIMAL(10, 2) NULL,
+  `ongkir` INT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `app_meta` (
+  `meta_key` VARCHAR(64) PRIMARY KEY,
+  `meta_value` VARCHAR(255) NOT NULL
+);
