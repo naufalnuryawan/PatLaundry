@@ -1056,10 +1056,16 @@
     .user-shell nav {
         grid-column: 1 / -1;
         grid-row: 2;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .user-shell main {
         padding: 20px 16px;
+    }
+
+    .user-shell .hero h1 {
+        font-size: 28px;
     }
 
     .user-shell .dua, .user-shell .bawah, .user-shell .jamin, .user-shell .tiga, .user-shell #pilihan {
@@ -1068,6 +1074,79 @@
 
     .user-shell .ringkas {
         position: static;
+    }
+
+    .user-shell .estimasi {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .user-shell .estimasi .stepper {
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .user-shell .kanan {
+        gap: 6px;
+    }
+
+    .user-shell .kanan .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .user-shell .tahap {
+        flex-direction: column;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .user-shell .tahap li {
+        padding-top: 2px;
+        padding-left: 38px;
+        text-align: left;
+    }
+
+    .user-shell .tahap li::before {
+        left: 0;
+        transform: none;
+    }
+
+    .user-shell .aksi {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .user-shell .cari {
+        flex-direction: column;
+    }
+
+    .user-shell .cari .btn {
+        width: 100%;
+    }
+
+    .user-shell .berat-box {
+        gap: 12px;
+    }
+
+    .user-shell .peta-bar input {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .user-shell .peta-bar .btn {
+        flex: 1 1 auto;
+    }
+
+    .user-shell .peta-box {
+        height: 230px;
+    }
+
+    .user-shell .peta-info > div {
+        text-align: left !important;
     }
 }
 

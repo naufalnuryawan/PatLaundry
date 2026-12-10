@@ -5,12 +5,30 @@ let pool = null;
 let initPromise = null;
 
 function getDbConfig() {
+  const sslEnabled = process.env.DB_SSL === 'true';
+  const ssl = sslEnabled
+    ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' }
+    : undefined;
+
+  if (process.env.DATABASE_URL) {
+    const parsed = new URL(process.env.DATABASE_URL);
+    return {
+      host: parsed.hostname,
+      port: Number(parsed.port) || 3306,
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: parsed.pathname.replace(/^\//, '') || 'patlaundry',
+      ssl,
+    };
+  }
+
   return {
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'patlaundry',
+    ssl,
   };
 }
 
@@ -102,18 +120,25 @@ export async function initDb() {
   initPromise = (async () => {
     const cfg = getDbConfig();
 
-    const adminConn = await mysql.createConnection({
-      host: cfg.host,
-      port: cfg.port,
-      user: cfg.user,
-      password: cfg.password,
-    });
-    try {
-      await adminConn.query(
-        `CREATE DATABASE IF NOT EXISTS \`${cfg.database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-      );
-    } finally {
-      await adminConn.end();
+    if (process.env.DB_AUTO_CREATE_DB !== 'false') {
+      try {
+        const adminConn = await mysql.createConnection({
+          host: cfg.host,
+          port: cfg.port,
+          user: cfg.user,
+          password: cfg.password,
+          ssl: cfg.ssl,
+        });
+        try {
+          await adminConn.query(
+            `CREATE DATABASE IF NOT EXISTS \`${cfg.database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+          );
+        } finally {
+          await adminConn.end();
+        }
+      } catch {
+        // Cloud MySQL providers often pre-create the database and restrict CREATE DATABASE
+      }
     }
 
     const nextPool = mysql.createPool({
@@ -122,8 +147,9 @@ export async function initDb() {
       user: cfg.user,
       password: cfg.password,
       database: cfg.database,
+      ssl: cfg.ssl,
       waitForConnections: true,
-      connectionLimit: 10,
+      connectionLimit: process.env.VERCEL ? 3 : 10,
       decimalNumbers: true,
     });
 

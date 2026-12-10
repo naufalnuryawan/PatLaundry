@@ -32,21 +32,25 @@ export function getTokenFromRequest(req) {
   return null;
 }
 
-export function setAuthCookie(res, token) {
-  res.cookie(AUTH_COOKIE_NAME, token, {
+function getCookieOptions() {
+  const isProdHttps = process.env.VERCEL === '1' || process.env.COOKIE_SECURE === 'true';
+  return {
     httpOnly: true,
     sameSite: 'lax',
+    secure: isProdHttps,
     path: '/',
+  };
+}
+
+export function setAuthCookie(res, token) {
+  res.cookie(AUTH_COOKIE_NAME, token, {
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
 
 export function clearAuthCookie(res) {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
 }
 
 export function requireAuth(req, res, next) {

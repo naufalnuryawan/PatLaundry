@@ -1,17 +1,30 @@
 
 .user-shell {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+.user-shell.landing-shell {
+    padding-top: 64px;
 }
 
 .user-shell section[id] {
-    scroll-margin-top: 80px;
+    scroll-margin-top: 84px;
 }
 
 .user-shell .top {
-    position: sticky;
+    position: fixed;
     top: 0;
-    z-index: 20;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    height: 64px;
     padding: 0 40px;
+    background: rgba(255, 255, 255, .92);
+    border-bottom: 1px solid var(--garis);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    animation: navDrop .5s cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .user-shell .top nav {
@@ -21,6 +34,7 @@
 .user-shell .aksi-atas {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 14px;
 }
 
@@ -28,6 +42,36 @@
     color: var(--abu);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+.user-shell .aksi-atas a.teks:hover {
+    color: var(--biru);
+}
+
+.user-shell .menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--teks);
+    transition: background-color .2s, border-color .2s, transform .15s;
+}
+
+.user-shell .menu-btn:hover {
+    background: var(--biru-muda);
+    border-color: var(--biru);
+    color: var(--biru);
+}
+
+.user-shell .nav-pesan-mobile {
+    display: none;
 }
 
 .user-shell main.wrap,
@@ -41,13 +85,73 @@
     max-width: 1240px;
 }
 
+.user-shell.landing-shell .btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.user-shell.landing-shell .btn::after {
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .35), transparent);
+    transform: skewX(-20deg);
+    transition: left .55s ease;
+    pointer-events: none;
+    content: "";
+}
+
+.user-shell.landing-shell .btn:hover::after {
+    left: 140%;
+}
+
 .user-shell .hero2 {
+    position: relative;
     display: grid;
     grid-template-columns: 1.15fr 1fr;
     gap: 48px;
     align-items: center;
-    padding: 60px 0 48px;
+    padding: 52px 0 48px;
 }
+
+.user-shell .hero2::before,
+.user-shell .hero2::after {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    content: "";
+}
+
+.user-shell .hero2::before {
+    top: -30px;
+    right: -60px;
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(circle, rgba(11, 79, 207, .15) 0%, rgba(11, 79, 207, 0) 70%);
+    animation: glowDrift 9s ease-in-out infinite alternate;
+}
+
+.user-shell .hero2::after {
+    bottom: -40px;
+    left: -80px;
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(59, 130, 246, .12) 0%, rgba(59, 130, 246, 0) 70%);
+    animation: glowDrift 11s ease-in-out infinite alternate-reverse;
+}
+
+.user-shell .hero-anim {
+    opacity: 0;
+    animation: heroFadeUp .7s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.user-shell .hero-anim.d1 { animation-delay: .08s; }
+.user-shell .hero-anim.d2 { animation-delay: .16s; }
+.user-shell .hero-anim.d3 { animation-delay: .24s; }
+.user-shell .hero-anim.d4 { animation-delay: .32s; }
 
 .user-shell .hero2 h1 {
     margin: 12px 0;
@@ -56,8 +160,13 @@
 }
 
 .user-shell .hero2 h1 em {
-    color: var(--biru);
+    background: linear-gradient(90deg, #0b4fcf, #3b82f6, #0b4fcf);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     font-style: normal;
+    animation: textGradient 4.5s linear infinite;
 }
 
 .user-shell .hero2 p.sub {
@@ -80,10 +189,23 @@
 }
 
 .user-shell .statistik div {
-    padding: 10px 16px;
+    padding: 12px 18px;
     background: #fff;
     border: 1px solid var(--garis);
     border-radius: 12px;
+    opacity: 0;
+    animation: heroFadeUp .6s cubic-bezier(.22, 1, .36, 1) forwards;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.user-shell .statistik div:nth-child(1) { animation-delay: .36s; }
+.user-shell .statistik div:nth-child(2) { animation-delay: .46s; }
+.user-shell .statistik div:nth-child(3) { animation-delay: .56s; }
+
+.user-shell .statistik div:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: #b9ccf5;
+    box-shadow: 0 12px 24px rgba(11, 79, 207, .12);
 }
 
 .user-shell .statistik b {
@@ -99,48 +221,80 @@
 
 .user-shell .visual {
     position: relative;
-    min-height: 360px;
+    height: 390px;
     overflow: hidden;
     border: 1px solid var(--garis);
-    border-radius: 18px;
+    border-radius: 20px;
     background: linear-gradient(135deg, #cfdcff, #eaf0ff 55%, #fff);
-    background-size: cover;
-    background-position: center;
+    box-shadow: 0 22px 48px rgba(11, 79, 207, .14);
+    opacity: 0;
+    animation:
+        heroZoomIn .85s cubic-bezier(.22, 1, .36, 1) .14s forwards,
+        floatCard 6s ease-in-out 1s infinite;
 }
 
-.user-shell .visual::before, .user-shell .visual::after {
-    position: absolute;
-    right: 14%;
-    left: 14%;
-    height: 34px;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 6px 14px rgba(11, 79, 207, .12);
-    content: "";
+.user-shell .visual-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .7s cubic-bezier(.22, 1, .36, 1);
 }
 
-.user-shell .visual::before {
-    bottom: 46px;
+.user-shell .visual:hover .visual-img {
+    transform: scale(1.06);
 }
 
 .user-shell .visual::after {
-    bottom: 84px;
-    right: 18%;
-    left: 18%;
-    background: #f4f7ff;
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(15, 27, 61, 0) 0%, rgba(15, 27, 61, .35) 100%);
+    pointer-events: none;
+    content: "";
 }
 
 .user-shell .visual .jamin {
     position: absolute;
     top: 16px;
     left: 16px;
-    padding: 6px 14px;
+    z-index: 2;
+    padding: 7px 14px;
     border-radius: 99px;
-    background: #fff;
+    background: rgba(255, 255, 255, .95);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     color: var(--hijau);
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    box-shadow: 0 6px 16px rgba(15, 27, 61, .12);
+    animation: floatBadge 4s ease-in-out infinite;
+}
+
+.user-shell .visual-badge-bawah {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--teks);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 27, 61, .14);
+    animation: heroFadeUp .7s cubic-bezier(.22, 1, .36, 1) .45s both;
+}
+
+.user-shell .visual-badge-bawah span {
+    color: var(--biru);
 }
 
 .user-shell .judul-tengah {
@@ -158,6 +312,28 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 18px;
+}
+
+.user-shell .fitur-grid .kartu,
+.user-shell .langkah .kartu {
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), box-shadow .32s ease, border-color .32s ease;
+}
+
+.user-shell .fitur-grid .kartu:hover,
+.user-shell .langkah .kartu:hover {
+    transform: translateY(-6px);
+    border-color: #b9ccf5;
+    box-shadow: 0 16px 34px rgba(11, 79, 207, .14);
+}
+
+.user-shell .fitur-grid .kartu:hover .ikon,
+.user-shell .langkah .kartu:hover .nomor {
+    transform: scale(1.16) rotate(-6deg);
+}
+
+.user-shell .fitur-grid .ikon,
+.user-shell .langkah .nomor {
+    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .user-shell .fitur-grid h3 {
@@ -199,6 +375,7 @@
     background: var(--biru);
     color: #fff;
     font-weight: 800;
+    box-shadow: 0 6px 14px rgba(11, 79, 207, .25);
 }
 
 .user-shell .langkah h3 {
@@ -208,9 +385,12 @@
 .user-shell .langkah p {
     margin: 0;
     color: var(--abu);
+    line-height: 1.55;
 }
 
 .user-shell .strip {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -221,27 +401,71 @@
     border: 1px solid var(--garis);
     border-radius: 14px;
     background: var(--biru-muda);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.user-shell .strip:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(11, 79, 207, .12);
 }
 
 .user-shell .cta {
+    position: relative;
+    overflow: hidden;
     margin: 40px 0 12px;
     padding: 40px;
     border-radius: 18px;
-    background: var(--biru);
+    background: linear-gradient(125deg, #0b4fcf 0%, #1d64e8 50%, #093ea6 100%);
+    background-size: 200% 200%;
     color: #fff;
+    animation: ctaShimmer 8s ease infinite;
+}
+
+.user-shell .cta::before,
+.user-shell .cta::after {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    pointer-events: none;
+    content: "";
+}
+
+.user-shell .cta::before {
+    top: -60px;
+    right: -40px;
+    width: 240px;
+    height: 240px;
+    animation: floatCard 7s ease-in-out infinite;
+}
+
+.user-shell .cta::after {
+    right: 120px;
+    bottom: -80px;
+    width: 180px;
+    height: 180px;
+    animation: floatBadge 5.5s ease-in-out infinite;
 }
 
 .user-shell .cta h2 {
+    position: relative;
+    z-index: 1;
     max-width: 520px;
     margin: 0 0 10px;
     font-size: 30px;
 }
 
 .user-shell .cta p {
+    position: relative;
+    z-index: 1;
     max-width: 540px;
     margin: 0 0 20px;
-    opacity: .9;
+    opacity: .92;
     line-height: 1.6;
+}
+
+.user-shell .cta .tombol {
+    position: relative;
+    z-index: 1;
 }
 
 .user-shell .cta .btn {
@@ -258,15 +482,159 @@
     padding: 44px 0 12px;
 }
 
+.user-shell .reveal {
+    opacity: 0;
+    transform: translateY(30px) scale(.97);
+    transition: opacity .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1);
+}
+
+.user-shell .reveal.tampil {
+    opacity: 1;
+    transform: none;
+}
+
+@keyframes navDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes heroFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes heroZoomIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes floatCard {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes floatBadge {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes glowDrift {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+    to {
+        transform: translate(-30px, 24px) scale(1.12);
+    }
+}
+
+@keyframes textGradient {
+    0% {
+        background-position: 0% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes ctaShimmer {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
 @media (max-width: 980px) {
     .user-shell .fitur-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .user-shell .hero2 {
+        gap: 30px;
+    }
+
+    .user-shell .hero2 h1 {
+        font-size: 40px;
+    }
 }
 
 @media (max-width: 800px) {
+    .user-shell.landing-shell {
+        padding-top: 62px;
+    }
+
     .user-shell .top {
+        height: auto;
+        min-height: 62px;
+        grid-template-columns: 1fr auto auto;
+        gap: 10px;
         padding: 12px 16px;
+    }
+
+    .user-shell .menu-btn {
+        display: inline-flex;
+        order: 3;
+    }
+
+    .user-shell .aksi-atas {
+        gap: 8px;
+        order: 2;
+    }
+
+    .user-shell .aksi-atas .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .user-shell .top nav {
+        display: none;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        flex-direction: column;
+        width: 100%;
+        padding: 10px 0 4px;
+        border-top: 1px solid var(--garis);
+        background: rgba(255, 255, 255, .98);
+    }
+
+    .user-shell .top nav.open {
+        display: flex;
+        animation: heroFadeUp .22s ease forwards;
+    }
+
+    .user-shell .top nav.open a {
+        padding: 10px 12px;
+    }
+
+    .user-shell .top nav .penanda {
+        display: none;
     }
 
     .user-shell main.wrap,
@@ -276,19 +644,30 @@
 
     .user-shell .hero2 {
         grid-template-columns: 1fr;
-        padding-top: 28px;
+        padding: 28px 0 24px;
+        gap: 28px;
     }
 
     .user-shell .hero2 h1 {
         font-size: 34px;
     }
 
-    .user-shell .langkah {
-        grid-template-columns: 1fr;
+    .user-shell .visual {
+        height: 300px;
     }
 
-    .user-shell .top nav {
-        display: none;
+    .user-shell .langkah {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .user-shell .cta {
+        padding: 28px 22px;
+    }
+
+    .user-shell .cta h2,
+    .user-shell .judul-tengah h2 {
+        font-size: 24px;
     }
 }
 
@@ -296,15 +675,68 @@
     .user-shell .fitur-grid {
         grid-template-columns: 1fr;
     }
+
+    .user-shell .statistik {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .user-shell .statistik div {
+        padding: 10px;
+    }
+
+    .user-shell .statistik b {
+        font-size: 16px;
+    }
+
+    .user-shell .visual {
+        height: 240px;
+    }
+
+    .user-shell .visual-badge-bawah {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+
+    .user-shell .aksi-atas a.teks {
+        font-size: 13px;
+    }
+
+    .user-shell .strip .btn {
+        width: 100%;
+    }
 }
 
-.user-shell .reveal {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity .6s ease, transform .6s ease;
+@media (max-width: 440px) {
+    .user-shell .statistik {
+        grid-template-columns: 1fr;
+    }
+
+    .user-shell .aksi-atas .btn {
+        display: none;
+    }
+
+    .user-shell .nav-pesan-mobile {
+        display: block;
+        margin-top: 6px;
+        color: #fff !important;
+        background: var(--biru) !important;
+        text-align: center;
+    }
 }
 
-.user-shell .reveal.tampil {
-    opacity: 1;
-    transform: none;
+@media (prefers-reduced-motion: reduce) {
+    .user-shell .top,
+    .user-shell .hero-anim,
+    .user-shell .statistik div,
+    .user-shell .visual,
+    .user-shell .visual .jamin,
+    .user-shell .visual-badge-bawah,
+    .user-shell .cta,
+    .user-shell .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
 }

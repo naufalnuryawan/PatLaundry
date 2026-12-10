@@ -7,11 +7,25 @@ import pesananRoutes from './routes/pesanan.js';
 
 export function createApp() {
   const app = express();
-  const allowedOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  const configured = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  if (process.env.VERCEL_URL) {
+    configured.push(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    configured.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
 
   app.use(
     cors({
-      origin: allowedOrigin.split(',').map((o) => o.trim()),
+      origin(origin, callback) {
+        if (!origin || configured.includes('*') || configured.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
     })
   );

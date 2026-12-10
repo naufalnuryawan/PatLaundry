@@ -11,6 +11,7 @@ export default function LandingPage() {
   const rootRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [mulai, setMulai] = useState(5000);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useAuth();
 
   let masukTo = '/login';
@@ -23,7 +24,7 @@ export default function LandingPage() {
     masukText = 'Dashboard Admin';
   }
 
-  useHeaderIndicator(headerRef, navRef, [activeIdx]);
+  useHeaderIndicator(headerRef, navRef, [activeIdx, menuOpen]);
 
   useEffect(() => {
     let mounted = true;
@@ -79,23 +80,31 @@ export default function LandingPage() {
             const tid = setTimeout(() => {
               el.classList.remove('reveal', 'tampil');
               el.style.transitionDelay = '';
-            }, 1000);
+            }, 900);
             timeouts.push(tid);
             io.unobserve(el);
           }),
-        { threshold: 0.15 }
+        { threshold: 0.12 }
       );
       rootRef.current
-        .querySelectorAll('.hero2 > *, .judul-tengah, .fitur-grid .kartu, .langkah .kartu, .strip, .cta')
+        .querySelectorAll(
+          '.judul-tengah, .fitur-grid .kartu, .langkah .kartu, .strip, .cta, .foot-isi > div'
+        )
         .forEach((el, i) => {
           el.classList.add('reveal');
-          el.style.transitionDelay = (i % 4) * 80 + 'ms';
+          el.style.transitionDelay = (i % 4) * 90 + 'ms';
           io.observe(el);
         });
     }
 
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       window.removeEventListener('scroll', sorot);
+      window.removeEventListener('keydown', onKeyDown);
       if (io) io.disconnect();
       timeouts.forEach(clearTimeout);
     };
@@ -107,16 +116,35 @@ export default function LandingPage() {
         <div className="logo">
           Pat<span>Laundry</span>
         </div>
-        <nav ref={navRef}>
-          <a href="#beranda" className={activeIdx === 0 ? 'aktif' : ''}>
+        <nav ref={navRef} className={menuOpen ? 'open' : ''}>
+          <a
+            href="#beranda"
+            className={activeIdx === 0 ? 'aktif' : ''}
+            onClick={() => setMenuOpen(false)}
+          >
             Beranda
           </a>
-          <a href="#layanan" className={activeIdx === 1 ? 'aktif' : ''}>
+          <a
+            href="#layanan"
+            className={activeIdx === 1 ? 'aktif' : ''}
+            onClick={() => setMenuOpen(false)}
+          >
             Layanan
           </a>
-          <a href="#tentang" className={activeIdx === 2 ? 'aktif' : ''}>
+          <a
+            href="#tentang"
+            className={activeIdx === 2 ? 'aktif' : ''}
+            onClick={() => setMenuOpen(false)}
+          >
             Tentang Kami
           </a>
+          <Link
+            className="nav-pesan-mobile"
+            to="/pemesanan"
+            onClick={() => setMenuOpen(false)}
+          >
+            Pesan Sekarang
+          </Link>
         </nav>
         <div className="aksi-atas">
           <Link className="teks" id="masuk" to={masukTo}>
@@ -126,20 +154,40 @@ export default function LandingPage() {
             Pesan Sekarang
           </Link>
         </div>
+        <button
+          type="button"
+          className="menu-btn"
+          aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          {menuOpen ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          )}
+        </button>
       </header>
 
       <main className="wrap">
         <section id="beranda" className="hero2">
           <div>
-            <span className="pill">Layanan antar jemput gratis</span>
-            <h1>
+            <span className="pill hero-anim">Layanan antar jemput gratis</span>
+            <h1 className="hero-anim d1">
               Laundry Bersih, <em>Praktis</em>, Tanpa Ribet.
             </h1>
-            <p className="sub">
+            <p className="sub hero-anim d2">
               Solusi mencuci pakaian harian, kantor, dan keluarga dengan standar kebersihan higienis,
               parfum premium tahan lama, serta fasilitas antar-jemput cepat tepat waktu.
             </p>
-            <div className="tombol">
+            <div className="tombol hero-anim d3">
               <Link className="btn" to="/pemesanan">
                 Pesan Sekarang
               </Link>
@@ -147,7 +195,7 @@ export default function LandingPage() {
                 Lihat Layanan
               </a>
             </div>
-            <div className="statistik">
+            <div className="statistik hero-anim d4">
               <div>
                 <b>15.000+</b>
                 <span>Pelanggan puas</span>
@@ -162,8 +210,17 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <div className="visual" role="img" aria-label="Pakaian bersih terlipat rapi">
+          <div className="visual" aria-label="Pakaian bersih terlipat rapi">
+            <img
+              src="/img/hero-laundry.jpg"
+              alt="Pakaian dan handuk bersih terlipat rapi di PatLaundry"
+              className="visual-img"
+            />
             <span className="jamin">&#10003; Garansi bersih 100%</span>
+            <div className="visual-badge-bawah">
+              <b>Ketintang, Surabaya</b>
+              <span>Gratis Jemput &amp; Antar</span>
+            </div>
           </div>
         </section>
 
