@@ -744,3 +744,549 @@
     transition: none !important;
   }
 }
+
+/* User Management Styles - Cohesive PatLaundry Blue Theme */
+.admin-shell .user-stat-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.admin-shell .user-add-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-shell .text-center {
+  text-align: center !important;
+}
+
+.admin-shell .user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-shell .user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.admin-shell .avatar-admin {
+  background: linear-gradient(135deg, #0b4fcf, #6d9bff);
+}
+
+.admin-shell .avatar-pelanggan {
+  background: linear-gradient(135deg, #15803d, #6ee7a0);
+}
+
+.admin-shell .user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.admin-shell .user-nama-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-shell .user-nama {
+  font-weight: 600;
+  color: var(--teks);
+  font-size: 14px;
+}
+
+.admin-shell .self-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--biru-muda);
+  color: var(--biru);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-shell .user-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--abu);
+}
+
+.admin-shell .role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.admin-shell .role-admin {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.admin-shell .role-pelanggan {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.admin-shell .date-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--abu);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.admin-shell .aksi-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.admin-shell .btn-sm {
+  padding: 6px 11px;
+  font-size: 12.5px;
+}
+
+.admin-shell .btn-amber {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.admin-shell .btn-amber:hover:not(:disabled) {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  box-shadow: 0 6px 14px rgba(180, 83, 9, .12);
+}
+
+.admin-shell .btn-danger-solid {
+  background: var(--merah);
+  color: #fff;
+}
+
+.admin-shell .btn-danger-solid:hover:not(:disabled) {
+  background: #991b1b;
+  box-shadow: 0 8px 18px rgba(185, 28, 28, .25);
+}
+
+/* Alert Messages */
+.admin-shell .alert-modern {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  font-size: 13.5px;
+  animation: slideIn 0.25s ease;
+}
+
+.admin-shell .alert-modern.modal-alert {
+  margin-bottom: 18px;
+}
+
+.admin-shell .alert-modern-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.admin-shell .alert-modern-text {
+  flex: 1;
+}
+
+.admin-shell .alert-modern-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: .7;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.admin-shell .alert-modern-close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, .06);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-shell .alert-success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.admin-shell .alert-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Loading & Empty States */
+.admin-shell .loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 20px;
+  gap: 14px;
+  color: var(--abu);
+}
+
+.admin-shell .spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--garis);
+  border-top-color: var(--biru);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-shell .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.admin-shell .empty-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--biru-muda);
+  color: var(--biru);
+  display: grid;
+  place-items: center;
+}
+
+.admin-shell .empty-state p {
+  color: var(--abu);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Modal */
+.admin-shell .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 61, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.admin-shell .modal-content {
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(15, 27, 61, 0.24);
+  animation: slideUp 0.25s ease;
+}
+
+.admin-shell .modal-content.modal-sm {
+  max-width: 430px;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-shell .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.admin-shell .modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-shell .modal-title-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--biru-muda);
+  color: var(--biru);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.admin-shell .modal-title-icon.modal-icon-amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.admin-shell .modal-title-icon.modal-icon-danger {
+  background: #fef2f2;
+  color: var(--merah);
+}
+
+.admin-shell .modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--teks);
+}
+
+.admin-shell .modal-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--abu);
+}
+
+.admin-shell .modal-close {
+  background: none;
+  border: 0;
+  color: var(--abu);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  transition: background-color 0.2s, color 0.2s;
+  flex: none;
+}
+
+.admin-shell .modal-close:hover {
+  background: var(--bg);
+  color: var(--teks);
+}
+
+.admin-shell .modal-content form,
+.admin-shell .modal-body-confirm {
+  padding: 22px 24px 24px;
+}
+
+.admin-shell .modal-body-confirm p {
+  margin: 0;
+  color: var(--teks);
+  line-height: 1.55;
+}
+
+.admin-shell .form-group {
+  margin-bottom: 16px;
+}
+
+.admin-shell .form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--teks);
+  font-size: 13px;
+}
+
+.admin-shell .form-group input,
+.admin-shell .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.admin-shell .role-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.admin-shell .role-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--teks);
+  text-align: left;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-shell .role-option:hover:not(:disabled) {
+  border-color: #93b4ff;
+  background: #f8faff;
+}
+
+.admin-shell .role-option.active {
+  border-color: var(--biru);
+  background: var(--biru-muda);
+  box-shadow: 0 0 0 3px rgba(11, 79, 207, 0.12);
+}
+
+.admin-shell .role-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-shell .role-option-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--abu);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.admin-shell .role-option.active .role-option-icon {
+  background: var(--biru);
+  color: #fff;
+}
+
+.admin-shell .role-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.admin-shell .role-option-text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.admin-shell .role-option-text small {
+  font-size: 11.5px;
+  color: var(--abu);
+}
+
+.admin-shell .field-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--abu);
+  font-size: 12px;
+}
+
+.admin-shell .password-field {
+  position: relative;
+}
+
+.admin-shell .password-field input {
+  padding-right: 40px;
+}
+
+.admin-shell .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--abu);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+
+.admin-shell .password-toggle:hover {
+  background: var(--bg);
+  color: var(--teks);
+}
+
+.admin-shell .modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--garis);
+}
+
+@media (max-width: 780px) {
+  .admin-shell .user-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shell .user-add-group {
+    width: 100%;
+  }
+
+  .admin-shell .user-add-group .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-shell .role-selector {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getPool } from '../data/db.js';
+import { getDb } from '../data/db.js';
 import {
   clearAuthCookie,
   getTokenFromRequest,
@@ -24,19 +24,29 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ message: 'Kata sandi minimal 6 karakter.' });
     }
 
-    const pool = await getPool();
-    const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);
-    if (existing.length > 0) {
+    const db = await getDb();
+    const usersCollection = db.collection('users');
+
+    const existing = await usersCollection.findOne({ email });
+    if (existing) {
       return res.status(409).json({ message: 'Email sudah terdaftar. Silakan masuk.' });
     }
 
     const sandiHash = hashPassword(sandi);
-    const [result] = await pool.execute(
-      'INSERT INTO users (nama, email, sandi_hash) VALUES (?, ?, ?)',
-      [nama, email, sandiHash]
-    );
+    const result = await usersCollection.insertOne({
+      nama,
+      email,
+      sandiHash,
+      role: 'pelanggan',
+      createdAt: new Date(),
+    });
 
-    const safeUser = { id: result.insertId, nama, email, role: 'pelanggan' };
+    const safeUser = { 
+      id: result.insertedId.toString(), 
+      nama, 
+      email, 
+      role: 'pelanggan' 
+    };
     const token = signToken(safeUser);
     setAuthCookie(res, token);
     return res.status(201).json({ user: safeUser, token });
@@ -47,35 +57,41 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
-    const role = req.body?.role === 'admin' ? 'admin' : 'pelanggan';
+    console.log('[LOGIN] Raw body:', req.body);
     const email = String(req.body?.email || '').trim().toLowerCase();
     const sandi = String(req.body?.sandi || '');
+    
+    console.log('[LOGIN] Attempt:', { email, sandiLength: sandi.length });
 
-    if (role === 'admin') {
-      const adminEmail = (process.env.ADMIN_EMAIL || 'admin@laundryku.com').toLowerCase();
-      const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
-      if (email === adminEmail && sandi === adminPassword) {
-        const adminUser = { id: 0, nama: 'Admin', email: adminEmail, role: 'admin' };
-        const token = signToken(adminUser);
-        setAuthCookie(res, token);
-        return res.json({ user: adminUser, token });
-      }
-      return res.status(401).json({ message: 'Email atau kata sandi admin salah.' });
+    if (!email || !sandi) {
+      return res.status(400).json({ message: 'Email dan kata sandi wajib diisi.' });
     }
 
-    const pool = await getPool();
-    const [rows] = await pool.execute(
-      'SELECT id, nama, email, sandi_hash FROM users WHERE email = ? LIMIT 1',
-      [email]
-    );
-    const found = rows[0];
-    if (!found || !verifyPassword(sandi, found.sandi_hash)) {
+    const db = await getDb();
+    const usersCollection = db.collection('users');
+
+    // Find user by email
+    const found = await usersCollection.findOne({ email });
+    console.log('[LOGIN] User found:', found ? 'Yes' : 'No');
+    console.log('[LOGIN] User role:', found?.role);
+    
+    if (!found || !verifyPassword(sandi, found.sandiHash)) {
+      console.log('[LOGIN] Failed:', found ? 'Wrong password' : 'User not found');
       return res.status(401).json({ message: 'Email atau kata sandi salah.' });
     }
 
-    const safeUser = { id: found.id, nama: found.nama, email: found.email, role: 'pelanggan' };
+    // Success - create user object
+    const safeUser = { 
+      id: found._id.toString(), 
+      nama: found.nama, 
+      email: found.email, 
+      role: found.role || 'pelanggan'
+    };
+    
     const token = signToken(safeUser);
     setAuthCookie(res, token);
+    console.log('[LOGIN] Login SUCCESS - role:', safeUser.role);
+    
     return res.json({ user: safeUser, token });
   } catch (err) {
     return next(err);

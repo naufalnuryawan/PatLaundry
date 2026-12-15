@@ -1,14 +1,27 @@
 import { Router } from 'express';
-import { getPool } from '../data/db.js';
+import { getDb } from '../data/db.js';
 import { requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
 router.get('/', async (_req, res, next) => {
   try {
-    const pool = await getPool();
-    const [rows] = await pool.query('SELECT id, nama, harga, estimasi FROM layanan ORDER BY id ASC');
-    return res.json(rows);
+    const db = await getDb();
+    const layananCollection = db.collection('layanan');
+    
+    const rows = await layananCollection
+      .find({})
+      .sort({ _id: 1 })
+      .toArray();
+
+    const result = rows.map((doc) => ({
+      id: doc._id,
+      nama: doc.nama,
+      harga: doc.harga,
+      estimasi: doc.estimasi,
+    }));
+
+    return res.json(result);
   } catch (err) {
     return next(err);
   }
@@ -24,14 +37,28 @@ router.post('/', requireAdmin, async (req, res, next) => {
       return res.status(400).json({ message: 'Nama dan harga layanan harus valid.' });
     }
 
-    const pool = await getPool();
-    const [result] = await pool.execute(
-      'INSERT INTO layanan (nama, harga, estimasi) VALUES (?, ?, ?)',
-      [nama, Math.round(harga), estimasi]
-    );
+    const db = await getDb();
+    const layananCollection = db.collection('layanan');
+
+    // Get next ID (auto-increment simulation)
+    const lastDoc = await layananCollection
+      .find({})
+      .sort({ _id: -1 })
+      .limit(1)
+      .toArray();
+    
+    const nextId = lastDoc.length > 0 ? lastDoc[0]._id + 1 : 1;
+
+    const result = await layananCollection.insertOne({
+      _id: nextId,
+      nama,
+      harga: Math.round(harga),
+      estimasi,
+      createdAt: new Date(),
+    });
 
     return res.status(201).json({
-      id: result.insertId,
+      id: result.insertedId,
       nama,
       harga: Math.round(harga),
       estimasi,
@@ -44,36 +71,45 @@ router.post('/', requireAdmin, async (req, res, next) => {
 router.patch('/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const pool = await getPool();
-    const [rows] = await pool.execute('SELECT id, nama, harga, estimasi FROM layanan WHERE id = ?', [
-      id,
-    ]);
-    if (rows.length === 0) {
+    const db = await getDb();
+    const layananCollection = db.collection('layanan');
+
+    const doc = await layananCollection.findOne({ _id: id });
+    if (!doc) {
       return res.status(404).json({ message: 'Layanan tidak ditemukan.' });
     }
 
-    const current = { ...rows[0] };
+    const updates = {};
+    
     if (req.body?.nama !== undefined) {
       const nama = String(req.body.nama).trim();
-      if (!nama) return res.status(400).json({ message: 'Nama layanan tidak boleh kosong.' });
-      current.nama = nama;
+      if (!nama) {
+        return res.status(400).json({ message: 'Nama layanan tidak boleh kosong.' });
+      }
+      updates.nama = nama;
     }
+    
     if (req.body?.harga !== undefined) {
       const harga = Number(req.body.harga);
-      current.harga = Number.isFinite(harga) ? Math.max(0, Math.round(harga)) : 0;
+      updates.harga = Number.isFinite(harga) ? Math.max(0, Math.round(harga)) : 0;
     }
+    
     if (req.body?.estimasi !== undefined) {
-      current.estimasi = String(req.body.estimasi).trim() || '-';
+      updates.estimasi = String(req.body.estimasi).trim() || '-';
     }
 
-    await pool.execute('UPDATE layanan SET nama = ?, harga = ?, estimasi = ? WHERE id = ?', [
-      current.nama,
-      current.harga,
-      current.estimasi,
-      id,
-    ]);
+    if (Object.keys(updates).length > 0) {
+      await layananCollection.updateOne({ _id: id }, { $set: updates });
+    }
 
-    return res.json(current);
+    const updated = await layananCollection.findOne({ _id: id });
+    
+    return res.json({
+      id: updated._id,
+      nama: updated.nama,
+      harga: updated.harga,
+      estimasi: updated.estimasi,
+    });
   } catch (err) {
     return next(err);
   }
@@ -82,11 +118,15 @@ router.patch('/:id', requireAdmin, async (req, res, next) => {
 router.delete('/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const pool = await getPool();
-    const [result] = await pool.execute('DELETE FROM layanan WHERE id = ?', [id]);
-    if (result.affectedRows === 0) {
+    const db = await getDb();
+    const layananCollection = db.collection('layanan');
+
+    const result = await layananCollection.deleteOne({ _id: id });
+    
+    if (result.deletedCount === 0) {
       return res.status(404).json({ message: 'Layanan tidak ditemukan.' });
     }
+    
     return res.status(204).end();
   } catch (err) {
     return next(err);

@@ -373,6 +373,32 @@
     text-align: center;
 }
 
+.user-shell .login-top {
+    margin-bottom: 14px;
+}
+
+.user-shell .btn-kembali {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    background: #f8faff;
+    color: var(--abu);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .2s, color .2s, border-color .2s, transform .15s;
+}
+
+.user-shell .btn-kembali:hover {
+    background: var(--biru-muda);
+    color: var(--biru);
+    border-color: #c5d7ff;
+    transform: translateX(-2px);
+}
+
 .user-shell .tab {
     display: flex;
     gap: 4px;

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
-  const [role, setRole] = useState('pelanggan');
   const [daftar, setDaftar] = useState(false);
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
@@ -16,13 +15,6 @@ export default function LoginPage() {
   useEffect(() => {
     document.title = 'Masuk | PatLaundry';
   }, []);
-
-  const mode = daftar && role === 'pelanggan';
-
-  const switchRole = (nextRole) => {
-    setRole(nextRole);
-    setPesan('');
-  };
 
   const toggleDaftar = () => {
     setDaftar((prev) => !prev);
@@ -35,16 +27,6 @@ export default function LoginPage() {
     const cleanEmail = email.trim().toLowerCase();
 
     try {
-      if (role === 'admin') {
-        const res = await apiRequest('/api/auth/login', {
-          method: 'POST',
-          body: { email: cleanEmail, sandi, role: 'admin' },
-        });
-        setUser(res.user);
-        navigate('/admin/dashboard');
-        return;
-      }
-
       if (daftar) {
         if (sandi.length < 6) {
           setPesan('Kata sandi minimal 6 karakter.');
@@ -59,10 +41,16 @@ export default function LoginPage() {
       } else {
         const res = await apiRequest('/api/auth/login', {
           method: 'POST',
-          body: { email: cleanEmail, sandi, role: 'pelanggan' },
+          body: { email: cleanEmail, sandi },
         });
         setUser(res.user);
-        navigate('/beranda');
+
+        // Redirect based on role
+        if (res.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/beranda');
+        }
       }
     } catch (err) {
       setPesan(err.message || 'Gagal memproses permintaan.');
@@ -72,30 +60,31 @@ export default function LoginPage() {
   return (
     <div className="user-shell login">
       <div className="kotak">
+        <div className="login-top">
+          <Link to="/" className="btn-kembali">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+
+          </Link>
+        </div>
         <div className="logo">
           Pat<span>Laundry</span>
         </div>
-        <h1 id="judul">{mode ? 'Buat Akun Baru' : 'Selamat Datang Kembali'}</h1>
-        <div className="tab">
-          <button
-            type="button"
-            data-role="pelanggan"
-            className={role === 'pelanggan' ? 'aktif' : ''}
-            onClick={() => switchRole('pelanggan')}
-          >
-            Pelanggan
-          </button>
-          <button
-            type="button"
-            data-role="admin"
-            className={role === 'admin' ? 'aktif' : ''}
-            onClick={() => switchRole('admin')}
-          >
-            Admin / Staff
-          </button>
-        </div>
+        <h1 id="judul">{daftar ? 'Buat Akun Baru' : 'Selamat Datang Kembali'}</h1>
         <form id="form" onSubmit={handleSubmit}>
-          <div id="nama-wrap" hidden={!mode}>
+          <div id="nama-wrap" hidden={!daftar}>
             <label className="f" htmlFor="nama">
               Nama lengkap
             </label>
@@ -133,10 +122,10 @@ export default function LoginPage() {
             {pesan}
           </p>
           <button className="btn penuh" id="kirim" type="submit">
-            {mode ? 'Daftar' : 'Masuk'}
+            {daftar ? 'Daftar' : 'Masuk'}
           </button>
         </form>
-        <p className="tengah" id="ganti-wrap" hidden={role === 'admin'}>
+        <p className="tengah" id="ganti-wrap">
           <span id="info-ganti">{daftar ? 'Sudah punya akun?' : 'Belum punya akun?'}</span>{' '}
           <button className="link" id="ganti" type="button" onClick={toggleDaftar}>
             {daftar ? 'Masuk' : 'Daftar sekarang'}

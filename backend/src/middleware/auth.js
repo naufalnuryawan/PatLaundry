@@ -34,10 +34,16 @@ export function getTokenFromRequest(req) {
 
 function getCookieOptions() {
   const isProdHttps = process.env.VERCEL === '1' || process.env.COOKIE_SECURE === 'true';
+  const hasRemoteCors = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .some((o) => o.trim().startsWith('https://'));
+  const sameSite =
+    process.env.COOKIE_SAME_SITE || (isProdHttps && hasRemoteCors ? 'none' : 'lax');
+
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: isProdHttps,
+    sameSite,
+    secure: sameSite === 'none' ? true : isProdHttps,
     path: '/',
   };
 }

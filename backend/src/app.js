@@ -1,18 +1,23 @@
 import cors from 'cors';
 import express from 'express';
-import { getPool } from './data/db.js';
+import { getDb } from './data/db.js';
 import authRoutes from './routes/auth.js';
 import layananRoutes from './routes/layanan.js';
 import pesananRoutes from './routes/pesanan.js';
+import usersRoutes from './routes/users.js';
 
 export function createApp() {
   const app = express();
+  const normalizeOrigin = (val) => String(val || '').trim().replace(/\/+$/, '');
   const configured = (process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',')
-    .map((o) => o.trim())
+    .map(normalizeOrigin)
     .filter(Boolean);
   if (process.env.VERCEL_URL) {
     configured.push(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_BRANCH_URL) {
+    configured.push(`https://${process.env.VERCEL_BRANCH_URL}`);
   }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     configured.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
@@ -21,7 +26,8 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || configured.includes('*') || configured.includes(origin)) {
+        const cleanOrigin = normalizeOrigin(origin);
+        if (!cleanOrigin || configured.includes('*') || configured.includes(cleanOrigin)) {
           return callback(null, true);
         }
         return callback(null, false);
@@ -33,8 +39,9 @@ export function createApp() {
 
   app.get('/api/health', async (_req, res) => {
     try {
-      const pool = await getPool();
-      await pool.query('SELECT 1');
+      const db = await getDb();
+      // Ping database
+      await db.admin().ping();
       res.json({ status: 'ok', database: 'connected' });
     } catch (err) {
       res.status(503).json({ status: 'error', database: 'disconnected', message: err.message });
@@ -44,6 +51,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/layanan', layananRoutes);
   app.use('/api/pesanan', pesananRoutes);
+  app.use('/api/users', usersRoutes);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ message: 'Endpoint tidak ditemukan.' });

@@ -36,6 +36,13 @@ export function hitungOngkir(jarakKm) {
   return kmLuar * ONGKIR_PER_KM;
 }
 
+export const SEED_ADMIN = {
+  nama: 'Admin PatLaundry',
+  email: 'admin@laundryku.com',
+  sandi: 'admin123',
+  role: 'admin',
+};
+
 export const SEED_LAYANAN = [
   { id: 1, nama: 'Cuci Kering', harga: 7000, estimasi: '2 hari' },
   { id: 2, nama: 'Cuci + Setrika', harga: 10000, estimasi: '2 hari' },

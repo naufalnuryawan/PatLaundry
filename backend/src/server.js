@@ -7,17 +7,20 @@ const PORT = Number(process.env.PORT) || 5000;
 async function start() {
   try {
     await initDb();
-    console.log(
-      `Connected to MySQL (${process.env.DB_HOST || '127.0.0.1'}:${process.env.DB_PORT || 3306}/${process.env.DB_NAME || 'patlaundry'})`
-    );
+    const dbName = process.env.DB_NAME || 'patlaundry';
+    const dbHost = process.env.DB_HOST || '127.0.0.1';
+    const dbPort = process.env.DB_PORT || 3306;
+    console.log(`✓ Connected to database: ${dbHost}:${dbPort}/${dbName}`);
   } catch (err) {
-    console.error('Gagal koneksi ke MySQL XAMPP:', err.message);
-    console.error('Pastikan module MySQL di XAMPP Control Panel sudah dijalankan (Start).');
+    console.error('✗ Database connection failed:', err.message);
+    console.error('Please check your database credentials and configuration.');
+    process.exit(1);
   }
 
   const app = createApp();
   app.listen(PORT, () => {
-    console.log(`PatLaundry backend running at http://localhost:${PORT}`);
+    console.log(`✓ PatLaundry backend running at http://localhost:${PORT}`);
+    console.log(`✓ API available at http://localhost:${PORT}/api`);
   });
 }
 

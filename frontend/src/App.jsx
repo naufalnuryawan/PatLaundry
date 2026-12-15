@@ -8,6 +8,7 @@ import StatusPage from './pages/StatusPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminPesananPage from './pages/AdminPesananPage';
 import AdminLayananPage from './pages/AdminLayananPage';
+import AdminUsersPage from './pages/AdminUsersPage';
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/admin/admin-pesanan.html" element={<AdminPesananPage />} />
           <Route path="/admin/layanan" element={<AdminLayananPage />} />
           <Route path="/admin/admin-layanan.html" element={<AdminLayananPage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

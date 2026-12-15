@@ -1,259 +1,217 @@
-import mysql from 'mysql2/promise';
-import { SEED_LAYANAN, SEED_PESANAN } from '../config/constants.js';
+import { MongoClient, ServerApiVersion } from 'mongodb';
+import { SEED_ADMIN, SEED_LAYANAN, SEED_PESANAN } from '../config/constants.js';
+import { hashPassword } from '../utils/password.js';
 
-let pool = null;
+let client = null;
+let db = null;
 let initPromise = null;
 
-function getDbConfig() {
-  const sslEnabled = process.env.DB_SSL === 'true';
-  const ssl = sslEnabled
-    ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' }
-    : undefined;
-
-  if (process.env.DATABASE_URL) {
-    const parsed = new URL(process.env.DATABASE_URL);
-    return {
-      host: parsed.hostname,
-      port: Number(parsed.port) || 3306,
-      user: decodeURIComponent(parsed.username),
-      password: decodeURIComponent(parsed.password),
-      database: parsed.pathname.replace(/^\//, '') || 'patlaundry',
-      ssl,
-    };
+function getMongoUri() {
+  // Jika ada MONGODB_URI di .env, pakai itu
+  if (process.env.MONGODB_URI) {
+    return process.env.MONGODB_URI;
   }
 
-  return {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'patlaundry',
-    ssl,
-  };
-}
+  // Fallback ke local MongoDB
+  const host = process.env.MONGO_HOST || 'localhost';
+  const port = process.env.MONGO_PORT || '27017';
+  const dbName = process.env.MONGO_DB_NAME || 'patlaundry';
+  const user = process.env.MONGO_USER;
+  const password = process.env.MONGO_PASSWORD;
 
-export function mapPesananRow(row) {
-  if (!row) return null;
-  return {
-    no: row.no,
-    email: row.email || '',
-    nama: row.nama,
-    wa: row.wa || '',
-    layanan: row.layanan,
-    harga: Number(row.harga),
-    berat: Number(row.berat),
-    total: Number(row.total),
-    estimasi: row.estimasi || '-',
-    antar: row.antar || 'Jemput & Antar',
-    alamat: row.alamat,
-    catatan: row.catatan || '',
-    kurir: row.kurir || '',
-    beratAktual: row.berat_aktual != null ? Number(row.berat_aktual) : null,
-    totalAkhir: row.total_akhir != null ? Number(row.total_akhir) : null,
-    lunas: Boolean(row.lunas),
-    status: row.status,
-    waktu: row.waktu || '',
-    lat: row.lat != null ? Number(row.lat) : null,
-    lng: row.lng != null ? Number(row.lng) : null,
-    jarakKm: row.jarak_km != null ? Number(row.jarak_km) : 0,
-    ongkir: row.ongkir != null ? Number(row.ongkir) : 0,
-  };
-}
-
-export async function insertSeedPesanan(conn) {
-  for (const p of SEED_PESANAN) {
-    await conn.execute(
-      `INSERT INTO pesanan
-        (no, email, nama, wa, layanan, harga, berat, total, estimasi, antar, alamat, catatan, kurir, berat_aktual, total_akhir, lunas, status, waktu, lat, lng, jarak_km, ongkir)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        p.no,
-        p.email || '',
-        p.nama,
-        p.wa || '',
-        p.layanan,
-        p.harga,
-        p.berat,
-        p.total,
-        p.estimasi || '-',
-        p.antar || 'Jemput & Antar',
-        p.alamat,
-        p.catatan || '',
-        p.kurir || '',
-        p.beratAktual ?? null,
-        p.totalAkhir ?? null,
-        p.lunas ? 1 : 0,
-        p.status,
-        p.waktu || '',
-        p.lat ?? null,
-        p.lng ?? null,
-        p.jarakKm ?? 0,
-        p.ongkir ?? 0,
-      ]
-    );
+  if (user && password) {
+    return `mongodb://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${dbName}?authSource=admin`;
   }
+
+  return `mongodb://${host}:${port}/${dbName}`;
 }
 
-async function ensurePesananColumns(conn, dbName) {
-  const [cols] = await conn.query(
-    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'pesanan'`,
-    [dbName]
-  );
-  const existing = new Set(cols.map((c) => c.COLUMN_NAME));
-  const additions = [
-    ['lat', 'DECIMAL(10, 7) NULL'],
-    ['lng', 'DECIMAL(10, 7) NULL'],
-    ['jarak_km', 'DECIMAL(10, 2) NULL'],
-    ['ongkir', 'INT NOT NULL DEFAULT 0'],
-  ];
-  for (const [col, def] of additions) {
-    if (!existing.has(col)) {
-      await conn.query(`ALTER TABLE pesanan ADD COLUMN \`${col}\` ${def}`);
+function getDbName() {
+  if (process.env.MONGODB_URI) {
+    try {
+      const url = new URL(process.env.MONGODB_URI);
+      const dbName = url.pathname.replace(/^\//, '').split('?')[0];
+      return dbName || 'patlaundry';
+    } catch {
+      return 'patlaundry';
     }
+  }
+  return process.env.MONGO_DB_NAME || 'patlaundry';
+}
+
+export function mapPesananRow(doc) {
+  if (!doc) return null;
+  return {
+    no: doc.no,
+    email: doc.email || '',
+    nama: doc.nama,
+    wa: doc.wa || '',
+    layanan: doc.layanan,
+    harga: Number(doc.harga),
+    berat: Number(doc.berat),
+    total: Number(doc.total),
+    estimasi: doc.estimasi || '-',
+    antar: doc.antar || 'Jemput & Antar',
+    alamat: doc.alamat,
+    catatan: doc.catatan || '',
+    kurir: doc.kurir || '',
+    beratAktual: doc.beratAktual != null ? Number(doc.beratAktual) : null,
+    totalAkhir: doc.totalAkhir != null ? Number(doc.totalAkhir) : null,
+    lunas: doc.lunas === true,
+    status: doc.status,
+    waktu: doc.waktu || '',
+    lat: doc.lat != null ? Number(doc.lat) : null,
+    lng: doc.lng != null ? Number(doc.lng) : null,
+    jarakKm: doc.jarakKm != null ? Number(doc.jarakKm) : 0,
+    ongkir: doc.ongkir != null ? Number(doc.ongkir) : 0,
+  };
+}
+
+export async function insertSeedPesanan(collection) {
+  for (const p of SEED_PESANAN) {
+    await collection.insertOne({
+      no: p.no,
+      email: p.email || '',
+      nama: p.nama,
+      wa: p.wa || '',
+      layanan: p.layanan,
+      harga: p.harga,
+      berat: p.berat,
+      total: p.total,
+      estimasi: p.estimasi || '-',
+      antar: p.antar || 'Jemput & Antar',
+      alamat: p.alamat,
+      catatan: p.catatan || '',
+      kurir: p.kurir || '',
+      beratAktual: p.beratAktual ?? null,
+      totalAkhir: p.totalAkhir ?? null,
+      lunas: p.lunas === true,
+      status: p.status,
+      waktu: p.waktu || '',
+      lat: p.lat ?? null,
+      lng: p.lng ?? null,
+      jarakKm: p.jarakKm ?? 0,
+      ongkir: p.ongkir ?? 0,
+      createdAt: new Date(),
+    });
   }
 }
 
 export async function initDb() {
-  if (pool) return pool;
+  if (db) return db;
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    const cfg = getDbConfig();
+    const uri = getMongoUri();
+    const dbName = getDbName();
 
-    if (process.env.DB_AUTO_CREATE_DB !== 'false') {
-      try {
-        const adminConn = await mysql.createConnection({
-          host: cfg.host,
-          port: cfg.port,
-          user: cfg.user,
-          password: cfg.password,
-          ssl: cfg.ssl,
+    console.log('[MongoDB] Connecting to database:', dbName);
+
+    // Client options
+    const options = {
+      serverApi: {
+        version: ServerApiVersion.v1,
+        strict: true,
+        deprecationErrors: true,
+      },
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      connectTimeoutMS: 15000,
+      socketTimeoutMS: 45000,
+    };
+
+    client = new MongoClient(uri, options);
+    await client.connect();
+
+    console.log('[MongoDB] Connected successfully');
+
+    db = client.db(dbName);
+
+    // Create indexes
+    const usersCollection = db.collection('users');
+    await usersCollection.createIndex({ email: 1 }, { unique: true });
+
+    const pesananCollection = db.collection('pesanan');
+    await pesananCollection.createIndex({ no: 1 }, { unique: true });
+    await pesananCollection.createIndex({ email: 1 });
+
+    // Check if data sudah seeded
+    const metaCollection = db.collection('app_meta');
+    const seededDoc = await metaCollection.findOne({ metaKey: 'seeded_v1' });
+
+    if (!seededDoc) {
+      console.log('[MongoDB] Seeding initial data...');
+
+      // Seed admin user
+      const usersCollection = db.collection('users');
+      const adminExists = await usersCollection.findOne({ email: SEED_ADMIN.email });
+      
+      if (!adminExists) {
+        const sandiHash = hashPassword(SEED_ADMIN.sandi);
+        await usersCollection.insertOne({
+          nama: SEED_ADMIN.nama,
+          email: SEED_ADMIN.email,
+          sandiHash,
+          role: SEED_ADMIN.role,
+          createdAt: new Date(),
         });
-        try {
-          await adminConn.query(
-            `CREATE DATABASE IF NOT EXISTS \`${cfg.database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-          );
-        } finally {
-          await adminConn.end();
-        }
-      } catch {
-        // Cloud MySQL providers often pre-create the database and restrict CREATE DATABASE
+        console.log('[MongoDB] Admin user created');
       }
-    }
 
-    const nextPool = mysql.createPool({
-      host: cfg.host,
-      port: cfg.port,
-      user: cfg.user,
-      password: cfg.password,
-      database: cfg.database,
-      ssl: cfg.ssl,
-      waitForConnections: true,
-      connectionLimit: process.env.VERCEL ? 3 : 10,
-      decimalNumbers: true,
-    });
+      // Seed layanan
+      const layananCollection = db.collection('layanan');
+      const layananCount = await layananCollection.countDocuments();
 
-    const conn = await nextPool.getConnection();
-    try {
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS users (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          nama VARCHAR(150) NOT NULL,
-          email VARCHAR(150) NOT NULL UNIQUE,
-          sandi_hash VARCHAR(255) NOT NULL,
-          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-      `);
-
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS layanan (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          nama VARCHAR(120) NOT NULL,
-          harga INT NOT NULL,
-          estimasi VARCHAR(100) NOT NULL DEFAULT '-'
-        )
-      `);
-
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS pesanan (
-          id INT AUTO_INCREMENT PRIMARY KEY,
-          no VARCHAR(40) NOT NULL UNIQUE,
-          email VARCHAR(150) NOT NULL DEFAULT '',
-          nama VARCHAR(150) NOT NULL,
-          wa VARCHAR(40) NOT NULL DEFAULT '',
-          layanan VARCHAR(120) NOT NULL,
-          harga INT NOT NULL,
-          berat DECIMAL(10, 2) NOT NULL,
-          total INT NOT NULL,
-          estimasi VARCHAR(100) NOT NULL DEFAULT '-',
-          antar VARCHAR(80) NOT NULL DEFAULT 'Jemput & Antar',
-          alamat TEXT NOT NULL,
-          catatan TEXT,
-          kurir VARCHAR(120) NOT NULL DEFAULT '',
-          berat_aktual DECIMAL(10, 2) NULL,
-          total_akhir INT NULL,
-          lunas TINYINT(1) NOT NULL DEFAULT 0,
-          status VARCHAR(60) NOT NULL DEFAULT 'Pesanan Diterima',
-          waktu VARCHAR(80) NOT NULL DEFAULT '',
-          lat DECIMAL(10, 7) NULL,
-          lng DECIMAL(10, 7) NULL,
-          jarak_km DECIMAL(10, 2) NULL,
-          ongkir INT NOT NULL DEFAULT 0,
-          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-      `);
-
-      await ensurePesananColumns(conn, cfg.database);
-
-      await conn.query(`
-        CREATE TABLE IF NOT EXISTS app_meta (
-          meta_key VARCHAR(64) PRIMARY KEY,
-          meta_value VARCHAR(255) NOT NULL
-        )
-      `);
-
-      const [metaRows] = await conn.query(
-        'SELECT meta_value FROM app_meta WHERE meta_key = ?',
-        ['seeded_v1']
-      );
-
-      if (metaRows.length === 0) {
-        const [layananCount] = await conn.query('SELECT COUNT(*) AS cnt FROM layanan');
-        if (layananCount[0].cnt === 0) {
-          for (const l of SEED_LAYANAN) {
-            await conn.execute(
-              'INSERT INTO layanan (id, nama, harga, estimasi) VALUES (?, ?, ?, ?)',
-              [l.id, l.nama, l.harga, l.estimasi]
-            );
-          }
-        }
-
-        const [pesananCount] = await conn.query('SELECT COUNT(*) AS cnt FROM pesanan');
-        if (pesananCount[0].cnt === 0) {
-          await insertSeedPesanan(conn);
-        }
-
-        await conn.execute(
-          'INSERT INTO app_meta (meta_key, meta_value) VALUES (?, ?)',
-          ['seeded_v1', '1']
+      if (layananCount === 0) {
+        await layananCollection.insertMany(
+          SEED_LAYANAN.map((l) => ({
+            _id: l.id,
+            nama: l.nama,
+            harga: l.harga,
+            estimasi: l.estimasi,
+            createdAt: new Date(),
+          }))
         );
+        console.log('[MongoDB] Layanan seeded');
       }
-    } finally {
-      conn.release();
+
+      // Seed pesanan
+      const pesananCount = await pesananCollection.countDocuments();
+      if (pesananCount === 0) {
+        await insertSeedPesanan(pesananCollection);
+        console.log('[MongoDB] Pesanan seeded');
+      }
+
+      await metaCollection.insertOne({
+        metaKey: 'seeded_v1',
+        metaValue: '1',
+        createdAt: new Date(),
+      });
+
+      console.log('[MongoDB] Seeding completed');
     }
 
-    pool = nextPool;
-    return pool;
+    return db;
   })();
 
   try {
     return await initPromise;
   } catch (err) {
     initPromise = null;
+    console.error('[MongoDB] Connection failed:', err);
     throw err;
   }
 }
 
-export async function getPool() {
+export async function getDb() {
   return initDb();
 }
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+  if (client) {
+    await client.close();
+    console.log('[MongoDB] Connection closed');
+  }
+  process.exit(0);
+});

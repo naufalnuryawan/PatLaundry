@@ -313,19 +313,7 @@ export default function StatusPage() {
           </button>
         </form>
         <div id="hasil">{renderHasil()}</div>
-        <div className="kartu notif">
-          <div>
-            <b>Notifikasi otomatis siap kirim</b>
-            <br />
-            <span className="sub">
-              Anda akan menerima pesan WhatsApp resmi ketika cucian mulai diberangkatkan oleh kurir
-              kami.
-            </span>
-          </div>
-          <Link className="btn garis" to="/pemesanan">
-            Pesan Laundry Baru
-          </Link>
-        </div>
+
         <div className="judul-riwayat">
           <h2>Riwayat pesanan terakhir</h2>
           <span className="sub" id="jumlah">
