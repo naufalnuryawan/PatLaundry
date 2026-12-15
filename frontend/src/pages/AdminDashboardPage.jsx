@@ -93,21 +93,29 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchPesanan();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchPesanan();
+    };
     window.addEventListener('focus', fetchPesanan);
-    return () => window.removeEventListener('focus', fetchPesanan);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', fetchPesanan);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [fetchPesanan]);
 
   const aktif = data.filter((p) => p.status !== 'Selesai').length;
   const tunggu = data.filter((p) => p.beratAktual != null && !p.lunas).length;
+  const lunasCount = data.filter((p) => p.lunas).length;
   const uang = data
     .filter((p) => p.lunas)
-    .reduce((s, p) => s + (p.totalAkhir || p.total), 0);
+    .reduce((s, p) => s + (p.totalAkhir ?? p.total ?? 0), 0);
 
   const kartu = [
     ['Total Pesanan', data.length, 'biru'],
     ['Pesanan Aktif', aktif, 'oranye'],
     ['Menunggu Pembayaran', tunggu, 'ungu'],
-    ['Pendapatan (Lunas)', rp(uang), 'hijau'],
+    [`Pendapatan (${lunasCount} Lunas)`, rp(uang), 'hijau'],
   ];
 
   const terbaru = data.slice(-5).reverse();
@@ -115,7 +123,7 @@ export default function AdminDashboardPage() {
   return (
     <AdminLayout
       title="Dashboard"
-      subtitle="Ringkasan pesanan dan pendapatan LaundryKu."
+      subtitle="Ringkasan pesanan dan pendapatan PatLaundry."
       pageTitle="Dashboard | PatLaundry Admin"
     >
       <div className="stat-grid" id="stat">
@@ -158,6 +166,7 @@ export default function AdminDashboardPage() {
                   <th>Pelanggan</th>
                   <th>Layanan</th>
                   <th>Total</th>
+                  <th>Pembayaran</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -170,7 +179,12 @@ export default function AdminDashboardPage() {
                       </td>
                       <td>{p.nama}</td>
                       <td>{p.layanan}</td>
-                      <td>{rp(p.totalAkhir || p.total)}</td>
+                      <td>{rp(p.totalAkhir ?? p.total ?? 0)}</td>
+                      <td>
+                        <span className={`lencana ${p.lunas ? 's4' : 's0'}`}>
+                          {p.lunas ? 'Lunas' : p.beratAktual != null ? 'Belum Lunas' : 'Belum Ditimbang'}
+                        </span>
+                      </td>
                       <td>
                         <span className={`lencana s${STATUS.indexOf(p.status)}`}>
                           {p.status}
@@ -180,7 +194,7 @@ export default function AdminDashboardPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="kosong">
+                    <td colSpan={6} className="kosong">
                       Belum ada pesanan.
                     </td>
                   </tr>

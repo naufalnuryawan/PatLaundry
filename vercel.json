@@ -1,4 +1,5 @@
 {
+  "installCommand": "npm install --prefix frontend && npm install --prefix backend",
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist",
   "env": {
@@ -17,8 +18,8 @@
       "destination": "/backend/src/index.js"
     },
     {
-      "source": "/(.*)",
-      "destination": "/frontend/dist/$1"
+      "source": "/((?!api/|assets/|img/|.*\\..*).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

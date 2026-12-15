@@ -24,18 +24,39 @@ export function createApp() {
   }
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        const cleanOrigin = normalizeOrigin(origin);
-        if (!cleanOrigin || configured.includes('*') || configured.includes(cleanOrigin)) {
-          return callback(null, true);
-        }
-        return callback(null, false);
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const cleanOrigin = normalizeOrigin(origin);
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      const sameOriginHttps = host ? `https://${host}` : '';
+      const sameOriginHttp = host ? `http://${host}` : '';
+
+      const allowed =
+        !cleanOrigin ||
+        configured.includes('*') ||
+        configured.includes(cleanOrigin) ||
+        cleanOrigin === sameOriginHttps ||
+        cleanOrigin === sameOriginHttp ||
+        (process.env.VERCEL === '1' && cleanOrigin.endsWith('.vercel.app'));
+
+      callback(null, {
+        origin: allowed,
+        credentials: true,
+      });
     })
   );
   app.use(express.json());
+
+  app.get('/', (_req, res) => {
+    res.json({ status: 'ok', service: 'PatLaundry API' });
+  });
+
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    next();
+  });
 
   app.get('/api/health', async (_req, res) => {
     try {

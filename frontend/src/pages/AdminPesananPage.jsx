@@ -47,6 +47,8 @@ export default function AdminPesananPage() {
   const [filter, setFilter] = useState('');
   const [cari, setCari] = useState('');
   const [draftBerat, setDraftBerat] = useState({});
+  const [pesanError, setPesanError] = useState('');
+  const [busyNo, setBusyNo] = useState(null);
 
   const fetchPesanan = useCallback(async () => {
     try {
@@ -67,36 +69,65 @@ export default function AdminPesananPage() {
   }, [fetchPesanan]);
 
   const patchOrder = async (no, body) => {
+    setPesanError('');
+    setBusyNo(no);
     try {
       const updated = await apiRequest(`/api/pesanan/${encodeURIComponent(no)}`, {
         method: 'PATCH',
         body,
       });
       setData((prev) => prev.map((p) => (p.no === no ? updated : p)));
+      return updated;
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         clearUser();
         navigate('/login');
+      } else {
+        setPesanError(err.message || 'Gagal memperbarui pesanan.');
       }
+      return null;
+    } finally {
+      setBusyNo(null);
     }
   };
 
   const handleBeratChange = (no, rawVal) => {
     setDraftBerat((prev) => ({ ...prev, [no]: rawVal }));
-    const b = parseFloat(rawVal);
-    patchOrder(no, { beratAktual: b > 0 ? b : null });
   };
 
-  const handleBeratBlur = (no) => {
+  const commitBerat = async (p) => {
+    const rawVal = draftBerat[p.no];
+    if (rawVal === undefined) return;
+    const b = parseFloat(rawVal);
+    const nextBerat = Number.isFinite(b) && b > 0 ? b : null;
+
     setDraftBerat((prev) => {
       const copy = { ...prev };
-      delete copy[no];
+      delete copy[p.no];
       return copy;
     });
+
+    if (nextBerat === (p.beratAktual ?? null)) return;
+    await patchOrder(p.no, { beratAktual: nextBerat });
   };
 
-  const handleLunas = (p) => {
-    patchOrder(p.no, { lunas: !p.lunas });
+  const handleLunas = async (p) => {
+    const rawDraft = draftBerat[p.no];
+    const parsedDraft = rawDraft !== undefined ? parseFloat(rawDraft) : NaN;
+    const payload = { lunas: !p.lunas };
+
+    if (Number.isFinite(parsedDraft) && parsedDraft > 0 && parsedDraft !== p.beratAktual) {
+      payload.beratAktual = parsedDraft;
+    }
+
+    const updated = await patchOrder(p.no, payload);
+    if (updated && rawDraft !== undefined) {
+      setDraftBerat((prev) => {
+        const copy = { ...prev };
+        delete copy[p.no];
+        return copy;
+      });
+    }
   };
 
   const handleReset = async () => {
@@ -213,6 +244,19 @@ export default function AdminPesananPage() {
           Reset
         </button>
       </div>
+      {pesanError && (
+        <div className="alert-modern alert-error" role="alert">
+          <span className="alert-modern-text">{pesanError}</span>
+          <button
+            type="button"
+            className="alert-modern-close"
+            onClick={() => setPesanError('')}
+            aria-label="Tutup pesan error"
+          >
+            &times;
+          </button>
+        </div>
+      )}
       <div className="tabel-wrap lebar">
         <table>
           <thead>
@@ -235,6 +279,8 @@ export default function AdminPesananPage() {
                     : p.beratAktual != null
                     ? String(p.beratAktual)
                     : '';
+                const parsedWeight = parseFloat(weightVal);
+                const hasValidWeight = Number.isFinite(parsedWeight) && parsedWeight > 0;
                 return (
                   <tr key={p.no}>
                     <td>
@@ -303,7 +349,12 @@ export default function AdminPesananPage() {
                           placeholder="kg"
                           aria-label={`Berat aktual ${p.no}`}
                           onChange={(e) => handleBeratChange(p.no, e.target.value)}
-                          onBlur={() => handleBeratBlur(p.no)}
+                          onBlur={() => commitBerat(p)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.currentTarget.blur();
+                            }
+                          }}
                         />
                         <span>kg</span>
                       </div>
@@ -315,7 +366,14 @@ export default function AdminPesananPage() {
                         style={{ padding: '5px 10px', marginTop: '4px' }}
                         type="button"
                         data-lunas={p.no}
-                        disabled={!p.beratAktual}
+                        disabled={!hasValidWeight || busyNo === p.no}
+                        title={
+                          hasValidWeight
+                            ? p.lunas
+                              ? 'Batalkan status lunas'
+                              : 'Tandai pesanan ini lunas'
+                            : 'Isi berat aktual terlebih dahulu'
+                        }
                         onClick={() => handleLunas(p)}
                       >
                         {p.lunas ? (
