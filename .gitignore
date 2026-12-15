@@ -5,3 +5,6 @@ node_modules/
 frontend/dist/
 .vercel/
 *.log
+
+.vercel
+.env*
